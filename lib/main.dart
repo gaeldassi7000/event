@@ -87,10 +87,56 @@ class _AsyncMonitorPageState extends State<AsyncMonitorPage> {
     });
   }
 
+  Future<void> _confirmFreezeUI() async {
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: const Text('Bug volontaire'),
+        content: const Text(
+          "L'interface va se figer pendant environ 3 secondes "
+          '(chronomètre arrêté, boutons inactifs). '
+          'Ne fermez pas l\'application.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Annuler'),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Geler l\'UI'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    freezeUI();
+
+    setState(() {
+      statusMessage = 'Thread UI débloqué.';
+    });
+
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (!mounted) return;
+
+    setState(() {
+      statusMessage = '';
+    });
+  }
+
+  /// Bloque le thread UI ~3 s : assez pour observer le gel, sans déclencher l'ANR.
   void freezeUI() {
+    final deadline = DateTime.now().add(const Duration(seconds: 3));
     var checksum = 0;
-    for (int i = 0; i < 2000000000; i++) {
-      checksum += i * i;
+    while (DateTime.now().isBefore(deadline)) {
+      for (int i = 0; i < 500000; i++) {
+        checksum += i * i;
+      }
     }
     if (checksum == -1) {
       counter = checksum;
@@ -151,7 +197,7 @@ class _AsyncMonitorPageState extends State<AsyncMonitorPage> {
                 width: double.infinity,
                 child: CupertinoButton(
                   color: CupertinoColors.destructiveRed,
-                  onPressed: freezeUI,
+                  onPressed: _confirmFreezeUI,
                   child: const Text('Bug Volontaire'),
                 ),
               ),
