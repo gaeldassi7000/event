@@ -1,30 +1,51 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:event/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('affiche le compteur initial à 0', (WidgetTester tester) async {
+    await tester.pumpWidget(const AsyncMonitorApp());
 
-    // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Démarrer'), findsOneWidget);
+    expect(find.text('Requête Réseau Simulée'), findsOneWidget);
+    expect(find.text('Bug Volontaire'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('le chronomètre démarre et s\'incrémente', (WidgetTester tester) async {
+    await tester.pumpWidget(const AsyncMonitorApp());
+
+    await tester.tap(find.text('Démarrer'));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
+    expect(find.text('Pause'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('1'), findsOneWidget);
+
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+
+    expect(find.text('Démarrer'), findsOneWidget);
+  });
+
+  testWidgets('la requête réseau simulée affiche le chargement puis le message',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const AsyncMonitorApp());
+
+    await tester.tap(find.text('Requête Réseau Simulée'));
+    await tester.pump();
+
+    expect(find.byType(CupertinoActivityIndicator), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
+
+    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+    expect(find.text('Données reçues !'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
   });
 }
