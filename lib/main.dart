@@ -13,9 +13,7 @@ class AsyncMonitorApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const CupertinoApp(
       title: 'AsyncMonitor',
-      theme: CupertinoThemeData(
-        brightness: Brightness.light,
-      ),
+      theme: CupertinoThemeData(brightness: Brightness.light),
       home: AsyncMonitorPage(),
     );
   }
@@ -49,14 +47,11 @@ class _AsyncMonitorPageState extends State<AsyncMonitorPage> {
         timerRunning = false;
       } else {
         timerRunning = true;
-        timer = Timer.periodic(
-          const Duration(seconds: 1),
-          (timer) {
-            setState(() {
-              counter++;
-            });
-          },
-        );
+        timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+          setState(() {
+            counter++;
+          });
+        });
       }
     });
   }
@@ -67,9 +62,7 @@ class _AsyncMonitorPageState extends State<AsyncMonitorPage> {
       statusMessage = '';
     });
 
-    await Future.delayed(
-      const Duration(seconds: 3),
-    );
+    await Future.delayed(const Duration(seconds: 3));
 
     if (!mounted) return;
 
@@ -100,9 +93,7 @@ class _AsyncMonitorPageState extends State<AsyncMonitorPage> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('AsyncMonitor'),
-      ),
+      navigationBar: const CupertinoNavigationBar(middle: Text('AsyncMonitor')),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -152,7 +143,10 @@ class _AsyncMonitorPageState extends State<AsyncMonitorPage> {
                 child: CupertinoButton(
                   color: CupertinoColors.destructiveRed,
                   onPressed: freezeUI,
-                  child: const Text('Bug Volontaire'),
+                  child: const Text(
+                    'Bug Volontaire',
+                    style: TextStyle(color: Color(0xFFFFFFFF)),
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
